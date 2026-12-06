@@ -26,19 +26,15 @@ class Body:
         self.vy = vy
         self.inv_mass = 0.0 if static else 1.0 / (w * h)
 
-    @property
     def right(self):
         return self.x + self.w
 
-    @property
     def bottom(self):
         return self.y + self.h
 
-    @property
     def center_x(self):
         return self.x + self.w / 2
 
-    @property
     def center_y(self):
         return self.y + self.h / 2
 
@@ -150,12 +146,12 @@ class World:
         return best
 
     def resolve(self, a, b):
-        a_right = a.right
-        b_right = b.right
+        a_right = a.right()
+        b_right = b.right()
         if a_right <= b.x or b_right <= a.x:
             return False
-        a_bottom = a.bottom
-        b_bottom = b.bottom
+        a_bottom = a.bottom()
+        b_bottom = b.bottom()
         if a_bottom <= b.y or b_bottom <= a.y:
             return False
         overlap_x = min(a_right, b_right) - max(a.x, b.x)
@@ -163,12 +159,12 @@ class World:
         if overlap_x <= 1e-9 or overlap_y <= 1e-9:
             return False
         if overlap_x < overlap_y:
-            nx = 1 if a.center_x > b.center_x else -1
+            nx = 1 if a.center_x() > b.center_x() else -1
             ny = 0
             depth = overlap_x
         else:
             nx = 0
-            ny = 1 if a.center_y > b.center_y else -1
+            ny = 1 if a.center_y() > b.center_y() else -1
             depth = overlap_y
         total_inv_mass = a.inv_mass + b.inv_mass
         a.x += nx * depth * a.inv_mass / total_inv_mass
