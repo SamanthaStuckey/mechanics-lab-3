@@ -78,10 +78,6 @@ def main():
                     mode = new_mode
                     restart = True
                     steps_on_pause = 0
-            elif key == pygame.K_m:
-                mode = (mode + 1) % len(MODES)
-                restart = True
-                steps_on_pause = 0
             elif key == pygame.K_r:
                 restart = True
                 steps_on_pause = 0
