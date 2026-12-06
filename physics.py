@@ -104,7 +104,7 @@ class World:
         for body in self.fast:
             body.vy += GRAVITY * DT_SLOW
         if mode == CCD:
-            self.move_with_ccd(moving, fast_pairs, DT_SLOW)
+            self.move_with_ccd(moving, fast_pairs, slow_pairs + fast_pairs, DT_SLOW)
         else:
             self.advance(moving, DT_SLOW)
         self.solve_contacts(slow_pairs + fast_pairs)
@@ -124,7 +124,7 @@ class World:
             if not corrected:
                 break
 
-    def move_with_ccd(self, bodies, pairs, time_left):
+    def move_with_ccd(self, bodies, pairs, all_pairs, time_left):
         for _ in range(MAX_CCD_HITS):
             hit = self.first_hit(pairs, time_left)
             if hit is None:
@@ -134,6 +134,12 @@ class World:
             self.advance(bodies, hit_time)
             self.bounce(a, b, nx, ny)
             time_left -= hit_time
+
+        if time_left > 0:
+            dt = time_left / FAST_SUBSTEPS
+            for _ in range(FAST_SUBSTEPS):
+                self.advance(bodies, dt)
+                self.solve_contacts(all_pairs)
 
     def first_hit(self, pairs, time_left):
         best = None
